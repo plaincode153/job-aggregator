@@ -1,7 +1,8 @@
+
 export async function jobSearchAPI(query, selectedRegionID, offset, setHasMore, selectedMunicipalityIDs, activeGroupIDs, activeFieldID, abroad, remote, hireWorkplace, experience, unspecifiedSwedenWorkplace, drivingLicenseRequired, larling, trainee, franchise, openForAll, sort) {
     const regionFilter = selectedRegionID ? `&region=${selectedRegionID}` : ""
     const occupationFieldFilter = activeFieldID ? `&occupation-field=${activeFieldID}` : ""
-    const municipalityFilter = selectedMunicipalityIDs.length > 0   
+    const municipalityFilter = selectedMunicipalityIDs.length > 0
         ? selectedMunicipalityIDs.map((municipalityID) => `&municipality=${municipalityID}`).join("")
         : ""
     const occupationGroupFilter = activeGroupIDs.length > 0
@@ -70,3 +71,36 @@ export async function getOccupationGroups(occupationFieldID) {
     const data = await response.json()
     return data
 }
+
+/* express backend */
+
+export async function getSavedJobsAPI() {
+    const response = await fetch("http://localhost:3000/jobs")
+    if (!response.ok) {
+        throw new Error("Failed to load saved jobs")
+    }
+    return response.json()
+}
+
+export async function postJobAPI(jobToSave) {
+    const response = await fetch(`http://localhost:3000/jobs`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(jobToSave)
+    })
+    if (!response.ok) {
+        throw new Error(await response.text())
+    }
+}
+
+export async function deleteJobAPI(databaseID) {
+    const response = await fetch(`http://localhost:3000/jobs/${databaseID}`, {
+        method: "DELETE"
+    })
+    if (!response.ok) {
+        throw new Error(await response.text())
+    }
+}
+

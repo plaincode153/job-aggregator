@@ -4,10 +4,8 @@ import { LocationDropdown } from "../components/LocationDropdown.jsx";
 import { ProfessionDropdown } from "../components/ProfessionDropdown.jsx";
 import { FiltersDropdown } from "../components/FiltersDropdown.jsx";
 import { JobList } from "../components/JobList.jsx";
-import { useOutletContext } from "react-router";
 
 export function JobSearch() {
-    const { savedJobs, setSavedJobs } = useOutletContext();
 
     const [query, setQuery] = useState(
         () => localStorage.getItem("query") ?? "")
@@ -106,7 +104,7 @@ export function JobSearch() {
                 }
             } catch (error) {
                 setError(true)
-                console.error("error fetching from jobSearchAPI", error)
+                console.error(error)
             }
         }
         if (query !== "") {
@@ -167,7 +165,7 @@ export function JobSearch() {
                 </div>
             </div>
             <p>{error && "Error"}</p>
-            {hasSearched && <JobList jobList={jobList} savedJobs={savedJobs} setSavedJobs={setSavedJobs} />}
+            {hasSearched && <JobList jobList={jobList} />}
             {hasMore && <button className="bg-amber-100 px-3 py-2 my-4 font-medium border-black border-1 rounded-md focus-visible:outline-yellow-400 cursor-pointer" onClick={() => setOffset((prev) => prev + 20)}>Load More</button>}
         </div>
     )

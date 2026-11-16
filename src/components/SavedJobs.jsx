@@ -1,13 +1,14 @@
 import { JobList } from "./JobList.jsx";
 import { useOutletContext } from "react-router";
+import { getSavedJobsAPI } from "../api/api.js";
 
 
 export function SavedJobs() {
-    const { savedJobs, setSavedJobs } = useOutletContext();
+    const { savedRows } = useOutletContext();
 
     return (
         <div>
-            <JobList jobList={savedJobs} savedJobs={savedJobs} setSavedJobs={setSavedJobs} />
+            <JobList jobList={savedRows.map(savedRow => savedRow.data)} />
         </div>
     );
 }

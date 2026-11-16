@@ -1,21 +1,33 @@
 
 import { Navbar } from "./components/Navbar";
 import { Outlet } from "react-router";
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { getSavedJobsAPI } from "./api/api";
 
 export default function Layout() {
-    const [savedJobs, setSavedJobs] = useState(() => JSON.parse(localStorage.getItem("SavedJobs") ?? "[]"));
+    const [savedRows, setSavedRows] = useState([])
+    const [layoutError, setLayoutError] = useState("")
 
     useEffect(() => {
-        localStorage.setItem("SavedJobs", JSON.stringify(savedJobs)) 
+        async function getSavedJobs() {
+            try {
+                const response = await getSavedJobsAPI()
+                setSavedRows(response)
+                setLayoutError("")
+            } catch (error) {
+                setLayoutError(error.message)
+                console.error(error)
+            }
+        }
 
-    }, [savedJobs])
+        getSavedJobs()
+    }, [])
 
     return (
         <div className="font-sans">
             <Navbar />
             <main className="px-2 max-w-6xl mx-auto ">
-                <Outlet context={{ savedJobs, setSavedJobs }} />
+                <Outlet context={{ savedRows, setSavedRows, layoutError }} />
             </main>
         </div>
     )
