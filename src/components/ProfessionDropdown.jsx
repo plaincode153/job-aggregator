@@ -17,22 +17,23 @@ export function ProfessionDropdown({ setOffset, setJobList, activeGroupIDs, setA
     const wholeButtonRef = useRef(null)
     const dropdownRef = useRef(null)
 
+    function closeDropdown() {
+        setIsOpen(false)
+        setCurrentProfessionGroups([])
+        setPreviewProfessionID()
+    }
+
     useEffect(() => {
         function handleMouseDown(event) {
-            dropdownRef.current.contains(event.target) ? null : setIsOpen(false)
+            if (!dropdownRef.current.contains(event.target)) {
+                closeDropdown()
+            }
         }
         if (isOpen) {
             document.addEventListener("mousedown", handleMouseDown)
         }
         return () => {
             document.removeEventListener("mousedown", handleMouseDown)
-        }
-    }, [isOpen])
-
-    useEffect(() => {
-        if (!isOpen) {
-            setCurrentProfessionGroups([])
-            setPreviewProfessionID()
         }
     }, [isOpen])
 
@@ -171,7 +172,7 @@ export function ProfessionDropdown({ setOffset, setJobList, activeGroupIDs, setA
             onKeyDown={(event) => {
                 if (event.key === "Escape" && isOpen) {
                     selectButtonRef.current.focus()
-                    setIsOpen(false)
+                    closeDropdown()
                 }
             }}>
             <button
@@ -179,7 +180,7 @@ export function ProfessionDropdown({ setOffset, setJobList, activeGroupIDs, setA
                 onKeyDown={handleFieldNavigation}
                 ref={selectButtonRef}
                 className="border-black border rounded-md py-0.5 bg-gray-50 focus-visible:outline-yellow-400 cursor-pointer"
-                onClick={() => setIsOpen(!isOpen)}>
+                onClick={() => isOpen ? closeDropdown() : setIsOpen(true)}>
                 <span className="pl-1">Professions</span>
                 <span className="px-1">{isOpen ? "▲" : "▼"}</span>
             </button>

@@ -1,13 +1,13 @@
 import fallbackLogo from "../assets/fallbackLogo.png";
 import DOMPurify from "dompurify";
 import { deleteJobAPI, postJobAPI } from "../api/api.js";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { getSavedJobsAPI } from "../api/api.js";
 import { useOutletContext } from "react-router";
 
 export function JobList({ jobList }) {
-    const { savedRows, setSavedRows, layoutError } = useOutletContext();
-    const [jobListError, setJobListError] = useState("")
+    const { savedRows, setSavedRows, fetchSavedJobs } = useOutletContext();
+    const [postOrDeleteError, setPostOrDeleteError] = useState("")
     const [isPending, setIsPending] = useState(false)
 
     async function handleClick(job) {
@@ -20,25 +20,19 @@ export function JobList({ jobList }) {
             } else {
                 await postJobAPI(job)
             }
-            const response = await getSavedJobsAPI()
-            setSavedRows(response)
-            setJobListError("")
+            setPostOrDeleteError("")
+            fetchSavedJobs()
         } catch (error) {
-            setJobListError(error.message)
+            setPostOrDeleteError(error.message)
             console.error(error)
         } finally {
             setIsPending(false)
         }
     }
 
-    if (jobList.length === 0) {
-        return <p>No jobs matched your search. Try different keywords.</p>
-    }
-
     return (
         <div>
-            {jobListError && <p>{jobListError}</p>}
-            {layoutError && <p>{layoutError}</p>}
+            {postOrDeleteError && <p>{postOrDeleteError}</p>}
             {jobList.map((job) => {
 
                 return (

@@ -1,10 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import { createBrowserRouter, RouterProvider, Link } from "react-router"
+import { createBrowserRouter, RouterProvider } from "react-router"
 import Layout from './Layout.jsx'
 import { JobSearch } from './pages/JobSearch.jsx'
 import { SavedJobs } from './components/SavedJobs.jsx'
+import { Register } from './pages/Register.jsx'
+import { SignIn } from './pages/Login.jsx'
 
 const router = createBrowserRouter([
   {
@@ -18,6 +20,14 @@ const router = createBrowserRouter([
       {
         element: <SavedJobs />,
         path: "saved-jobs"
+      },
+      {
+        element: <Register />,
+        path: "register"
+      },
+      {
+        element: <SignIn />,
+        path: "sign-in"
       }
     ]
   }
