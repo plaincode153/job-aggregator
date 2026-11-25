@@ -18,7 +18,7 @@ export function JobList({ jobList }) {
                 let row = savedRows.find(savedRow => savedRow.data.id === job.id)
                 await deleteJobAPI(row.id)
             } else {
-                await postJobAPI(job)
+                await postJobAPI(job.id)
             }
             setPostOrDeleteError("")
             fetchSavedJobs()

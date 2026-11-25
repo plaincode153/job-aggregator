@@ -166,7 +166,7 @@ export function JobSearch() {
             </div>
             <p>{error && "Error"}</p>
             {hasSearched && <JobList jobList={jobList} />}
-            {hasMore && <button className="bg-amber-100 px-3 py-2 my-4 font-medium border-black border-1 rounded-md focus-visible:outline-yellow-400 cursor-pointer" onClick={() => setOffset((prev) => prev + 20)}>Load More</button>}
+            {hasMore && <button className="bg-amber-100 px-3 py-2 my-4 font-medium border-black border rounded-md focus-visible:outline-yellow-400 cursor-pointer" onClick={() => setOffset((prev) => prev + 20)}>Load More</button>}
         </div>
     )
 }

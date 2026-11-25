@@ -133,14 +133,14 @@ export async function getSavedJobsAPI() {
     return response.json()
 }
 
-export async function postJobAPI(jobToSave) {
+export async function postJobAPI(jobID) {
     const response = await fetch(`http://localhost:3000/saved-jobs`, {
         method: "POST",
         credentials: "include",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify(jobToSave)
+        body: JSON.stringify({ id: jobID })
     })
     if (!response.ok) {
         throw new Error(await response.text())
