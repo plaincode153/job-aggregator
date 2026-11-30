@@ -3,8 +3,22 @@ import bcrypt from "bcrypt";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { pool } from "../db.js";
 import { z } from "zod"
+import { rateLimit, MemoryStore } from "express-rate-limit"
 
 const router = express.Router();
+
+const loginLimiter = rateLimit({
+    windowMs: 1000 * 60 * 15,
+    limit: 10,
+    skipSuccessfulRequests: true
+})
+
+export const registrationStore = new MemoryStore();
+const registrationLimiter = rateLimit({
+    windowMs: 1000 * 60 * 15,
+    limit: 5,
+    store: registrationStore
+})
 
 router.post("/sign-out", (req, res) => {
     req.session.destroy((error) => {
@@ -14,23 +28,26 @@ router.post("/sign-out", (req, res) => {
     })
 })
 
-router.post("/sign-in", async (req, res) => {
+router.post("/sign-in", loginLimiter, async (req, res, next) => {
     const result = loginSchema.safeParse(req.body)
     if (!result.success) {
         let fieldErrors = z.flattenError(result.error).fieldErrors
         const message = Object.values(fieldErrors).flat().join(", ")
-        res.status(400).send(message)
+        return res.status(400).send(message)
     }
     const { email, password } = result.data
     const response = await pool.query("SELECT * FROM users WHERE email = $1", [email])
     if (response.rowCount === 0) return res.status(401).send("Invalid credentials")
     if (!await bcrypt.compare(password, response.rows[0].password_hash)) return res.status(401).send("Invalid credentials")
-    req.session.userId = response.rows[0].id
-    return res.status(200).send(response.rows[0].email)
+    req.session.regenerate((error) => {
+        if (error) return next(error)
+        req.session.userId = response.rows[0].id
+        return res.status(200).send(response.rows[0].email)
+    })
 })
 
 
-router.post("/register", async (req, res) => {
+router.post("/register", registrationLimiter, async (req, res) => {
     const result = registerSchema.safeParse(req.body)
     if (!result.success) {
         let fieldErrors = z.flattenError(result.error).fieldErrors

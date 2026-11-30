@@ -12,6 +12,8 @@ dist
 dist-ssr
 *.local
 .env
+.env.*
+!.env.example
 LEARNING_PLAN.md
 
 # Editor directories and files
