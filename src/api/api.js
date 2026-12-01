@@ -1,4 +1,3 @@
-
 export async function jobSearchAPI(query, selectedRegionID, offset, setHasMore, selectedMunicipalityIDs, activeGroupIDs, activeFieldID, abroad, remote, hireWorkplace, experience, unspecifiedSwedenWorkplace, drivingLicenseRequired, larling, trainee, franchise, openForAll, sort) {
     const regionFilter = selectedRegionID ? `&region=${selectedRegionID}` : ""
     const occupationFieldFilter = activeFieldID ? `&occupation-field=${activeFieldID}` : ""
@@ -75,7 +74,7 @@ export async function getOccupationGroups(occupationFieldID) {
 /* express backend */
 
 export async function loginStateAPI() {
-    const response = await fetch("http://localhost:3000/login-state", {
+    const response = await fetch("/api/login-state", {
         method: "GET",
         credentials: "include"
     })
@@ -86,7 +85,7 @@ export async function loginStateAPI() {
 }
 
 export async function signOutAPI() {
-    const response = await fetch("http://localhost:3000/sign-out", {
+    const response = await fetch("/api/sign-out", {
         method: "POST",
         credentials: "include"
     })
@@ -96,7 +95,7 @@ export async function signOutAPI() {
 }
 
 export async function signInAPI(email, password) {
-    const response = await fetch("http://localhost:3000/sign-in", {
+    const response = await fetch("/api/sign-in", {
         method: "POST",
         credentials: "include",
         headers: {
@@ -111,7 +110,7 @@ export async function signInAPI(email, password) {
 }
 
 export async function registerAPI(email, password) {
-    const response = await fetch("http://localhost:3000/register", {
+    const response = await fetch("/api/register", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -124,7 +123,7 @@ export async function registerAPI(email, password) {
 }
 
 export async function getSavedJobsAPI() {
-    const response = await fetch("http://localhost:3000/saved-jobs", {
+    const response = await fetch("/api/saved-jobs", {
         credentials: "include",
     })
     if (!response.ok) {
@@ -134,7 +133,7 @@ export async function getSavedJobsAPI() {
 }
 
 export async function postJobAPI(jobID) {
-    const response = await fetch(`http://localhost:3000/saved-jobs`, {
+    const response = await fetch("/api/saved-jobs", {
         method: "POST",
         credentials: "include",
         headers: {
@@ -148,7 +147,7 @@ export async function postJobAPI(jobID) {
 }
 
 export async function deleteJobAPI(databaseID) {
-    const response = await fetch(`http://localhost:3000/saved-jobs/${databaseID}`, {
+    const response = await fetch(`/api/saved-jobs/${databaseID}`, {
         method: "DELETE",
         credentials: "include"
     })
@@ -156,4 +155,3 @@ export async function deleteJobAPI(databaseID) {
         throw new Error(await response.text())
     }
 }
-

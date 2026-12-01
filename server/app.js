@@ -13,7 +13,16 @@ import basicAuthMiddleware from "./middleware/basicAuthMiddleware.js";
 
 const app = express()
 
-  app.use(basicAuthMiddleware);
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true
+}))
+
+if (process.env.NODE_ENV === "production") {
+    app.use(basicAuthMiddleware);
+}
+
+app.use(express.static("dist"));
 
 const PgStore = connectPgSimple(session)
 const store = new PgStore({
@@ -21,12 +30,22 @@ const store = new PgStore({
     createTableIfMissing: true
 })
 
-app.use(helmet());
-
-app.use(cors({
-    origin: "http://localhost:5173",
-    credentials: true
-}))
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            connectSrc: [
+                "'self'",
+                "https://taxonomy.api.jobtechdev.se",
+                "https://jobsearch.api.jobtechdev.se"
+            ],
+            imgSrc: [
+                "'self'",
+                "data:",
+                "https://arbetsformedlingen.se"
+            ]
+        }
+    }
+}));
 
 app.use(csrfMiddleware)
 
@@ -44,8 +63,12 @@ app.use(session({
 
 app.use(express.json())
 
-app.use("/saved-jobs", savedJobsRouter)
-app.use("/", authRouter)
+app.use("/api/saved-jobs", savedJobsRouter);
+app.use("/api", authRouter);
+
+app.get("/{*path}", (req, res) => {
+    res.sendFile("index.html", { root: "dist" })
+})
 
 app.use((err, req, res, _next) => {
     console.log(err)
