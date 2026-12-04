@@ -55,11 +55,7 @@ Fill in your local settings. The current example contains the database connectio
 | `DB_PASSWORD` | Database password, if required by your local PostgreSQL configuration. |
 | `SESSION_SECRET` | A long, random secret for signing session cookies. |
 | `ALLOWED_ORIGIN` | Exact frontend origin accepted for state-changing requests, such as `http://localhost:5173` during Vite development. |
-| `NODE_ENV` | Use `production` for the production cookie, proxy and temporary Basic Auth settings. |
-| `BASIC_AUTH_USERNAME` | Username for the additional HTTP Basic authentication middleware. |
-| `BASIC_AUTH_PASSWORD` | Password for the HTTP Basic authentication middleware. |
-
-HTTP Basic authentication is a separate access check from the application's registered user accounts. The temporary gate is enabled only when `NODE_ENV=production` and applies before the frontend and API routes.
+| `NODE_ENV` | Use `production` for the production cookie and proxy settings. |
 
 Keep real environment files and credentials local. Only example files containing placeholders belong in Git.
 
@@ -131,7 +127,7 @@ npm test
 
 Before each test, the suite deletes rows from `jobs` and `users`. It checks that `DB_NAME` is `job_aggregator_test` before doing so. Use a dedicated test database.
 
-Registration and saved-job rate-limit counters are reset before each test. Keep `NODE_ENV` outside production when running the suite so the temporary Basic Auth gate is not enabled.
+Registration and saved-job rate-limit counters are reset before each test.
 
 ## Other commands
 
@@ -160,4 +156,4 @@ This remains a learning project with basic styling, and a non-empty keyword is c
 
 Express serves the built frontend from `dist` and the API under `/api` for same-origin hosting on Render. Build with `npm run build`, then start Express with `node server/express-server.js` using the host's environment settings. Production enables secure session cookies and trusts one proxy hop. Helmet runs before static file serving, with JobTech connections and Arbetsförmedlingen images allowed by the Content Security Policy.
 
-The temporary Basic Auth gate is still enabled in production. The existing GitHub Pages workflow publishes only the frontend; it does not deploy Express or PostgreSQL. `npm run preview` also previews only the frontend build.
+The existing GitHub Pages workflow publishes only the frontend; it does not deploy Express or PostgreSQL. `npm run preview` also previews only the frontend build.

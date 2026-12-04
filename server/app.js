@@ -8,7 +8,6 @@ import connectPgSimple from "connect-pg-simple";
 import { pool } from "./db.js";
 import { validateOriginMiddleware } from "./middleware/validateOriginMiddleware.js";
 import helmet from "helmet";
-import basicAuthMiddleware from "./middleware/basicAuthMiddleware.js";
 
 
 const app = express()
@@ -21,10 +20,6 @@ app.use(cors({
     origin: "http://localhost:5173",
     credentials: true
 }))
-
-if (process.env.NODE_ENV === "production") {
-    app.use(basicAuthMiddleware);
-}
 
 const PgStore = connectPgSimple(session)
 const store = new PgStore({
