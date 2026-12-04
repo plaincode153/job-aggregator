@@ -14,13 +14,15 @@ Listings come from [Arbetsförmedlingen’s JobSearch API](https://jobsearch.api
 - Register, sign in and sign out using session-based authentication.
 - Save and remove jobs associated with the signed-in user.
 - Fetch job data on the server when saving: the client sends the job ID rather than the full listing.
+- Reject saves when an account already has 200 saved jobs, and limit save attempts to 20 per IP address per minute.
+- Show saved-job loading errors wherever the shared job list is used.
 
 ## Built with
 
 - **Frontend:** JavaScript, React, React Router, Vite and Tailwind CSS.
 - **Backend:** Node.js, Express 5 and PostgreSQL through `pg`.
 - **Authentication:** bcrypt password hashing and `express-session`, with sessions stored in PostgreSQL through `connect-pg-simple`.
-- **Validation and request protection:** Zod, origin-based CSRF checks, CORS, Helmet and rate limiting on registration and sign-in.
+- **Validation and request protection:** Zod, origin checking through `validateOriginMiddleware`, CORS, Helmet and rate limiting on registration, sign-in and saved-job POST requests.
 - **Job descriptions:** DOMPurify sanitizes HTML before rendering.
 - **Testing and migrations:** Vitest, Supertest and `node-pg-migrate`.
 
@@ -52,10 +54,12 @@ Fill in your local settings. The current example contains the database connectio
 | `DB_USER` | PostgreSQL user. |
 | `DB_PASSWORD` | Database password, if required by your local PostgreSQL configuration. |
 | `SESSION_SECRET` | A long, random secret for signing session cookies. |
+| `ALLOWED_ORIGIN` | Exact frontend origin accepted for state-changing requests, such as `http://localhost:5173` during Vite development. |
+| `NODE_ENV` | Use `production` for the production cookie, proxy and temporary Basic Auth settings. |
 | `BASIC_AUTH_USERNAME` | Username for the additional HTTP Basic authentication middleware. |
 | `BASIC_AUTH_PASSWORD` | Password for the HTTP Basic authentication middleware. |
 
-HTTP Basic authentication is a separate access check from the application's registered user accounts. It currently applies to every backend route.
+HTTP Basic authentication is a separate access check from the application's registered user accounts. The temporary gate is enabled only when `NODE_ENV=production` and applies before the frontend and API routes.
 
 Keep real environment files and credentials local. Only example files containing placeholders belong in Git.
 
@@ -72,6 +76,8 @@ The migration command uses `DATABASE_URL`; the application uses the separate `DB
 
 The initial migration creates the `users` and `jobs` tables, their relationship, and an index preventing the same user from saving a job twice. The session store creates its own table when needed.
 
+The saved-jobs-limit migration file is currently an empty placeholder. The 200-job quota is checked in the Express route, not enforced by a database constraint. Because the count and insert are separate operations, concurrent saves can exceed the quota.
+
 ### 4. Start the backend and frontend
 
 Start Express in one terminal:
@@ -86,11 +92,23 @@ Start Vite in another terminal:
 npm run dev
 ```
 
-Open `http://localhost:5173/job-aggregator/`. The backend runs at `http://localhost:3000`. CORS and the origin checks currently expect the frontend at `http://localhost:5173`.
+Open `http://localhost:5173/`. The backend runs at `http://localhost:3000`. Frontend requests use relative `/api/...` paths; Vite proxies these requests to Express during development. Set `ALLOWED_ORIGIN` to `http://localhost:5173` for this setup.
+
+## Saved-job limits and error handling
+
+- Saving requires a signed-in session and a job ID containing only letters, numbers or underscores.
+- Authenticated save requests are limited to 20 attempts per IP address per minute. Further attempts return `429`.
+- If the user already has 200 saved jobs, a save request returns `403` with `Maximum jobs saved.` before fetching another listing.
+- Duplicate saved jobs return `409` through the database uniqueness constraint.
+- JobTech requests have an eight-second timeout. Timeout errors return `504`.
+- Unknown `/api` endpoints return a JSON `404` instead of the frontend HTML.
+- Server error logging records the error name, code and constraint rather than the complete database error object.
+
+Rate-limit counters are held in memory and reset when the process restarts. They are not shared across multiple server instances.
 
 ## Integration tests
 
-The tests cover registration validation, duplicate registration, sign-in, sign-out, CSRF rejection, saving and retrieving jobs, and preventing one user from retrieving or deleting another user's saved jobs. JobTech responses are mocked for saved-job tests; PostgreSQL is used directly.
+The tests cover registration validation, duplicate registration, sign-in, sign-out, origin rejection, saving and retrieving jobs, and preventing one user from retrieving or deleting another user's saved jobs. They also check that the first 20 save attempts succeed, the 21st returns `429`, and a user with 200 saved jobs receives `403` when saving another. JobTech responses are mocked for saved-job tests; PostgreSQL is used directly.
 
 Create a separate database named `job_aggregator_test` and apply the same migrations to it:
 
@@ -99,7 +117,13 @@ DATABASE_URL="postgres://your_database_user:your_database_password@localhost:543
   npx node-pg-migrate up --migrations-dir server/migrations
 ```
 
-Create a local `.env.test` containing the environment settings above, with `DB_NAME=job_aggregator_test`. Then run:
+Copy the placeholder test configuration and fill in your local database credentials and session secret:
+
+```bash
+cp .env.test.example .env.test
+```
+
+Keep `DB_NAME=job_aggregator_test`. The tests read their Origin header from `ALLOWED_ORIGIN` in this file. Then run:
 
 ```bash
 npm test
@@ -107,7 +131,7 @@ npm test
 
 Before each test, the suite deletes rows from `jobs` and `users`. It checks that `DB_NAME` is `job_aggregator_test` before doing so. Use a dedicated test database.
 
-The current integration requests do not send HTTP Basic credentials. With the global Basic Auth middleware enabled, they receive `401` before reaching the routes they are intended to test. The tests and middleware configuration still need to be aligned.
+Registration and saved-job rate-limit counters are reset before each test. Keep `NODE_ENV` outside production when running the suite so the temporary Basic Auth gate is not enabled.
 
 ## Other commands
 
@@ -132,4 +156,8 @@ server/tests/             Integration tests
 
 ## Current status
 
-Styling is basic, and a non-empty keyword is currently required to fetch jobs. Production configuration is unfinished: the frontend calls a local backend, and the GitHub Pages workflow only publishes the frontend build. Running or previewing that build does not start Express or PostgreSQL.
+This remains a learning project with basic styling, and a non-empty keyword is currently required to fetch jobs.
+
+Express serves the built frontend from `dist` and the API under `/api` for same-origin hosting on Render. Build with `npm run build`, then start Express with `node server/express-server.js` using the host's environment settings. Production enables secure session cookies and trusts one proxy hop. Helmet runs before static file serving, with JobTech connections and Arbetsförmedlingen images allowed by the Content Security Policy.
+
+The temporary Basic Auth gate is still enabled in production. The existing GitHub Pages workflow publishes only the frontend; it does not deploy Express or PostgreSQL. `npm run preview` also previews only the frontend build.

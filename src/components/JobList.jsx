@@ -6,7 +6,7 @@ import { getSavedJobsAPI } from "../api/api.js";
 import { useOutletContext } from "react-router";
 
 export function JobList({ jobList }) {
-    const { savedRows, setSavedRows, fetchSavedJobs } = useOutletContext();
+    const { savedRows, setSavedRows, fetchSavedJobs, getSavedJobsError } = useOutletContext();
     const [postOrDeleteError, setPostOrDeleteError] = useState("")
     const [isPending, setIsPending] = useState(false)
 
@@ -32,6 +32,7 @@ export function JobList({ jobList }) {
 
     return (
         <div>
+            {getSavedJobsError && <p>{getSavedJobsError}</p>}
             {postOrDeleteError && <p>{postOrDeleteError}</p>}
             {jobList.map((job) => {
 

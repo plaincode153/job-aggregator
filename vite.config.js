@@ -8,5 +8,10 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     sourcemap: true
+  },
+  server: {
+    proxy: {
+      "/api": "http://localhost:3000"
+    }
   }
 })

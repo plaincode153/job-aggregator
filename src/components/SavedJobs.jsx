@@ -3,11 +3,10 @@ import { useOutletContext } from "react-router";
 
 
 export function SavedJobs() {
-    const { savedRows, getSavedJobsError } = useOutletContext();
+    const { savedRows } = useOutletContext();
 
     return (
         <div>
-            {getSavedJobsError && <p>{getSavedJobsError}</p>}
             <JobList jobList={savedRows.map(savedRow => savedRow.data)} />
         </div>
     );
